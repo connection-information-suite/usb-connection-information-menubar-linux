@@ -24,15 +24,14 @@ If applicable, add screenshots to help explain your problem.
 
 **Environment (please complete the following information):**
  - OS: [e.g. Ubuntu 22.04, Arch Linux, Fedora 38]
- - Python version: [e.g. 3.8, 3.9, 3.10, 3.11]
- - GTK version: [e.g. 3.24.0]
- - Desktop environment: [e.g. GNOME, KDE, XFCE]
+ - App version: [e.g. 2.0.0]
+ - Desktop environment: [e.g. GNOME on Wayland, KDE Plasma on X11]
 
 **Additional context**
 Add any other context about the problem here.
 
-**Debug output**
-If you ran the application with debug output, please include it here:
+**Terminal output**
+Run the app from a terminal and include any messages it prints, plus the device list if it's relevant:
 ```bash
-python3 -u usb_connection_information/main.py
+usb-connection-information --list
 ```

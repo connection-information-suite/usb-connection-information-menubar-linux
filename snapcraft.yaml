@@ -1,11 +1,12 @@
 name: usb-connection-information
 base: core24
-version: '1.1.0'
-summary: A system tray application for monitoring USB devices in real-time
+version: '2.0.0'
+summary: See connected USB devices and their details from the system tray
 description: |
-  A system tray application for monitoring USB devices in real-time.
-  Provides information about connected USB devices including manufacturer,
-  product name, serial number, and more.
+  Shows the USB devices connected to your computer in the system tray, with
+  details for each: vendor, link speed, USB version, power draw, vendor and
+  product ID, serial number, and the hub and port it uses. Click any detail
+  to copy it. A settings window explains every option.
 
 grade: stable
 confinement: strict
@@ -13,22 +14,36 @@ confinement: strict
 apps:
   usb-connection-information:
     command: bin/usb-connection-information
+    # The gnome extension provides GTK4 and libadwaita for the settings window.
     extensions: [gnome]
+    # snapd starts the app at login when the app's "Start at Login" setting
+    # has written this file into the snap's own ~/.config/autostart.
+    autostart: usb-connection-information.desktop
     plugs:
-      - home
-      - raw-usb
+      # Read device details from /sys/bus/usb.
+      - hardware-observe
+      # See mounted drives.
+      - mount-observe
+      # Register the tray icon (StatusNotifierItem) on the session bus.
       - unity7
-    desktop: debian/usb-connection-information.desktop
+    desktop: usr/share/applications/usb-connection-information.desktop
 
 parts:
   usb-connection-information:
     source: .
-    plugin: python
+    plugin: rust
     build-packages:
       - pkg-config
-      - libglib2.0-dev
-      - libgirepository-2.0-dev
     stage-packages:
-      - libayatana-appindicator3-1
-      - gir1.2-ayatanaappindicator3-0.1
-      - usbutils
+      # Click-to-copy helpers and the usb.ids name database.
+      - wl-clipboard
+      - xclip
+      - hwdata
+    override-build: |
+      craftctl default
+      install -Dm644 debian/usb-connection-information.desktop \
+        $CRAFT_PART_INSTALL/usr/share/applications/usb-connection-information.desktop
+      sed -i 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/usb-connection-information.svg|' \
+        $CRAFT_PART_INSTALL/usr/share/applications/usb-connection-information.desktop
+      install -Dm644 debian/usb-connection-information.svg \
+        $CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/usb-connection-information.svg

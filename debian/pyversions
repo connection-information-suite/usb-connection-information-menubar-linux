@@ -1,5 +1,0 @@
-#!/bin/bash
-# pyversions script for Debian build
-# This script returns the supported Python versions
-
-echo "3.12"

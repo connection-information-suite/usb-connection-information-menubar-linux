@@ -1,18 +1,31 @@
 #!/usr/bin/make -f
 
+# Keep cargo's downloads and cache inside the build tree, unless the caller
+# (such as CI, with its cache) already set one.
+CARGO_HOME ?= $(CURDIR)/debian/cargo-home
+export CARGO_HOME
+PKG = debian/usb-connection-information
+
 %:
-	dh $@ --with python3
+	dh $@
+
+# Cargo does the building; there's nothing to configure.
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	cargo build --release --locked
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cargo test --release --locked
+endif
 
 override_dh_auto_install:
-	dh_auto_install
-	# Install the desktop file
-	mkdir -p debian/usb-connection-information/usr/share/applications
-	cp debian/usb-connection-information.desktop debian/usb-connection-information/usr/share/applications/usb-connection-information.desktop
+	install -Dm755 target/release/usb-connection-information $(PKG)/usr/bin/usb-connection-information
+	install -Dm644 debian/usb-connection-information.desktop $(PKG)/usr/share/applications/usb-connection-information.desktop
+	install -Dm644 debian/usb-connection-information.svg $(PKG)/usr/share/icons/hicolor/scalable/apps/usb-connection-information.svg
+	install -Dm644 assets/usb-connection-information-symbolic.svg $(PKG)/usr/share/icons/hicolor/symbolic/apps/usb-connection-information-symbolic.svg
+	install -Dm644 debian/usb-connection-information.1 $(PKG)/usr/share/man/man1/usb-connection-information.1
 
-	# Install the icon
-	mkdir -p debian/usb-connection-information/usr/share/icons/hicolor/scalable/apps
-	cp debian/usb-connection-information.svg debian/usb-connection-information/usr/share/icons/hicolor/scalable/apps/usb-connection-information.svg
-
-	# Install man page
-	mkdir -p debian/usb-connection-information/usr/share/man/man1
-	cp debian/usb-connection-information.1 debian/usb-connection-information/usr/share/man/man1/usb-connection-information.1
+override_dh_auto_clean:
+	rm -rf target debian/cargo-home

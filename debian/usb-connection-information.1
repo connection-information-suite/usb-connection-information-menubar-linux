@@ -1,73 +1,60 @@
-.TH USB-CONNECTION-INFORMATION 1 "2024" "USB Connection Information" "User Commands"
+.TH USB-CONNECTION-INFORMATION 1 "December 2026" "USB Connection Information 2.0.0" "User Commands"
 
 .SH NAME
-usb-connection-information \- Monitor USB devices in system tray
+usb-connection-information \- show connected USB devices in the system tray
 
 .SH SYNOPSIS
 .B usb-connection-information
-[\fIOPTIONS\fR]
+[\fB\-\-settings\fR | \fB\-\-list\fR]
 
 .SH DESCRIPTION
 .B usb-connection-information
-is a system tray application that monitors USB devices in real-time and displays detailed information about connected devices.
+shows an icon in the system tray. Its menu lists every connected USB device;
+open a device to see its details. Clicking a detail copies it.
 
-The application runs in the background and shows an icon in the system tray. Clicking on the icon reveals a menu with all connected USB devices and their details.
-
-.SH FEATURES
-.TP
-.B Real-time monitoring
-Automatically detects when USB devices are connected or disconnected
-.TP
-.B Detailed information
-Shows manufacturer, product name, serial number, USB version, speed, and power consumption
-.TP
-.B System tray integration
-Runs unobtrusively in the system tray
-.TP
-.B Cross-platform
-Works on Linux systems with GTK3 and AppIndicator support
+The list updates as devices are plugged in and removed. Device details are
+read from sysfs, so no extra tools or root access are needed.
 
 .SH OPTIONS
-Currently no command line options are supported.
+.TP
+.B \-\-settings
+Open the settings window. Choosing \fBSettings\fR in the tray menu does the same.
+.TP
+.B \-\-list
+Print every connected device and its details, then exit. Useful for checking
+what the app sees without the tray.
 
-.SH DEPENDENCIES
-.TP
-.B Python 3.14+
-Required for running the application
-.TP
-.B PyGObject
-For GTK3 integration
-.TP
-.B AppIndicator3 or AyatanaAppIndicator3
-For system tray functionality
-.TP
-.B usbutils
-For USB device information parsing
+.SH DETAILS SHOWN
+Vendor, link speed, USB version, maximum power draw, vendor and product ID,
+serial number, mounted drives, the hub a device is plugged into, and the port
+number. Each can be turned on or off in the settings window.
+
+.SH DESKTOP REQUIREMENTS
+The tray icon uses the StatusNotifierItem (AppIndicator) protocol. KDE Plasma,
+XFCE, Cinnamon and Budgie show it natively; GNOME needs the AppIndicator
+extension, which Ubuntu includes. Click-to-copy uses \fBwl-copy\fR on Wayland,
+or \fBxclip\fR or \fBxsel\fR on X11.
 
 .SH FILES
 .TP
-.B /usr/bin/usb-connection-information
-The main executable
+.I ~/.config/usb-connection-information/settings.json
+Settings.
 .TP
-.B /usr/share/applications/usb-connection-information.desktop
-Desktop entry file
+.I ~/.config/autostart/usb-connection-information.desktop
+Present when "Start at Login" is on.
 .TP
-.B /usr/share/icons/hicolor/scalable/apps/usb-connection-information.svg
-Application icon
-
-.SH EXAMPLES
+.I ~/.local/share/usb-connection-information/icons/
+The monochrome tray icon, written on first run.
 .TP
-.B Start the application:
-usb-connection-information
-.TP
-.B Add to startup applications:
-Add usb-connection-information to your desktop environment's startup applications
+.I /usr/share/hwdata/usb.ids
+Vendor and product names, used when a device doesn't report its own.
 
 .SH BUGS
-Report bugs to: https://github.com/connection-information-suite/usb-connection-information-menubar-linux/issues
+Report bugs at:
+https://github.com/connection-information-suite/usb-connection-information-menubar-linux/issues
 
 .SH AUTHOR
 Written by Daniel Gauthier <dan@usbconnectioninformation.com>
 
 .SH COPYRIGHT
-Copyright © 2025 Daniel Gauthier. This is free software; see the source for copying conditions.
+Copyright \(co 2025\-2026 Daniel Gauthier. Released under the MIT License.

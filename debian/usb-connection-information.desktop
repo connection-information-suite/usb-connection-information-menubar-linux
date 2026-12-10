@@ -2,11 +2,16 @@
 Version=1.0
 Type=Application
 Name=USB Connection Information
-GenericName=USB Connection Information
-Comment=Monitor USB devices in system tray
+GenericName=USB Device Viewer
+Comment=See connected USB devices and their details from the system tray
 Exec=usb-connection-information
 Icon=usb-connection-information
 Terminal=false
-Categories=System;Monitor;HardwareSettings;Utility;
-Keywords=usb;device;monitor;hardware;system;connection;information;
-StartupNotify=true
+Categories=System;Monitor;
+Keywords=usb;device;monitor;hardware;speed;power;serial;connection;information;
+StartupNotify=false
+Actions=settings;
+
+[Desktop Action settings]
+Name=Settings
+Exec=usb-connection-information --settings

@@ -1,2 +1,0 @@
-# PyGObject>=3.36.0
-# This requirements.txt is for development environments

@@ -1,3 +1,17 @@
+usb-connection-information (2.0.0-1) unstable; urgency=medium
+
+  * Rewrite in Rust. Device details are read straight from sysfs, so
+    usbutils, Python and the AppIndicator libraries are no longer needed.
+  * New details: vendor and product ID, mounted drives, connected hub,
+    port number (with USB-C and built-in ports marked) and fastest port.
+  * Identical devices can share one row with a count.
+  * Click any detail to copy it, or copy all of a device's details.
+  * New settings window, with an explanation under every option.
+  * Optional monochrome tray icon matching the desktop's own icons.
+  * Optional start at login.
+
+ -- Daniel Gauthier <dan@usbconnectioninformation.com>  Wed, 09 Dec 2026 12:00:00 +0000
+
 usb-connection-information (1.1.0-1) unstable; urgency=medium
 
   * Update build system to use pyproject.toml

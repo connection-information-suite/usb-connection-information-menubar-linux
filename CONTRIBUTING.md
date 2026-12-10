@@ -16,79 +16,51 @@ Thank you for your interest in contributing to USB Connection Information! This 
 
 ### Prerequisites
 
-Install the required system dependencies:
+Install Rust from [rustup.rs](https://rustup.rs), then the GTK 4 and libadwaita development files used by the settings window:
 
 **Ubuntu/Debian:**
 ```bash
-sudo apt update
-sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1 libgirepository-2.0-dev usbutils
+sudo apt install build-essential pkg-config libgtk-4-dev libadwaita-1-dev
 ```
 
 **Arch Linux:**
 ```bash
-sudo pacman -S python python-gobject gtk3 libayatana-appindicator usbutils
+sudo pacman -S base-devel gtk4 libadwaita
 ```
 
 **Fedora:**
 ```bash
-sudo dnf install python3 python3-gobject gtk3 libappindicator-gtk3 usbutils
+sudo dnf install gcc pkgconf-pkg-config gtk4-devel libadwaita-devel
 ```
 
-### Installation
+### Building and running
 
-We use `uv` for dependency management and `pre-commit` for code quality.
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/connection-information-suite/usb-connection-information-menubar-linux.git
-   cd usb-connection-information-menubar-linux
-   ```
-
-2. Install `uv`:
-   ```bash
-   curl -LsSf https://astral.sh/uv/install.sh | sh
-   source $HOME/.local/bin/env  # or restart your shell
-   ```
-
-3. Create a virtual environment and install dependencies in development mode:
-   ```bash
-   uv venv --system-site-packages
-   source .venv/bin/activate
-   uv pip install -e ".[dev]"
-   ```
-   > `--system-site-packages` lets the venv use your system-installed PyGObject/Cairo
-   > instead of trying to compile them from source, which avoids build errors on most distros.
-
-4. Install pre-commit hooks:
-   ```bash
-   uvx pre-commit install
-   ```
-
-5. Run the application:
-   ```bash
-   usb-connection-information
-   ```
+```bash
+git clone https://github.com/connection-information-suite/usb-connection-information-menubar-linux.git
+cd usb-connection-information-menubar-linux
+cargo run                  # the tray app
+cargo run -- --settings    # the settings window
+cargo run -- --list        # print the connected devices
+```
 
 ## Code Style
 
-We use `ruff` for linting and formatting, and `black` for code formatting via `pre-commit`.
-- Ensure your code passes all pre-commit checks: `uvx pre-commit run --all-files`
-- Follow PEP 8 style guidelines
-- Use meaningful variable and function names
-- Add comments for complex logic
-- Keep functions focused and concise
-- Use type hints where appropriate
+- Format with `cargo fmt`.
+- Keep `cargo clippy --all-targets -- -D warnings` free of warnings.
+- Use meaningful names, keep functions focused, and comment anything non-obvious.
+- New settings go in `SECTIONS` in `src/settings.rs`, with a short explanation for the settings window.
 
 ## Testing
 
 Before submitting a pull request, please:
 
-1. Run the test suite: `uv run pytest`
-2. Test the application on different Linux distributions if possible
-3. Verify that USB device detection works correctly
-4. Test the system tray integration
-5. Ensure the application starts and stops cleanly
-6. Check that error handling works as expected
+1. Run the tests: `cargo test` (and `cargo test --no-default-features`, which skips the GTK settings window)
+2. Test the application on different Linux distributions and desktops if possible
+3. Plug in and remove USB devices and check the menu updates
+4. Check the tray icon and menu, and the settings window
+5. Ensure the application starts and quits cleanly
+
+GitHub Actions runs formatting, Clippy and the tests on every pull request, and builds the `.deb` packages.
 
 ## Commit Messages
 
@@ -123,13 +95,14 @@ Closes #123
 When reporting issues, please include:
 
 1. **Operating System**: Distribution and version
-2. **Python Version**: `python3 --version`
-3. **GTK Version**: `gtk3-demo --version` (if available)
-4. **Steps to Reproduce**: Clear, step-by-step instructions
-5. **Expected Behavior**: What you expected to happen
-6. **Actual Behavior**: What actually happened
-7. **Error Messages**: Any error messages or logs
-8. **Screenshots**: If applicable
+2. **App Version**: from the package, or `git rev-parse --short HEAD` if built from source
+3. **Desktop Environment**: GNOME, KDE Plasma, etc., and Wayland or X11
+4. **Device List**: the output of `usb-connection-information --list`, if relevant
+5. **Steps to Reproduce**: Clear, step-by-step instructions
+6. **Expected Behavior**: What you expected to happen
+7. **Actual Behavior**: What actually happened
+8. **Error Messages**: Any error messages or logs
+9. **Screenshots**: If applicable
 
 ## Feature Requests
 
