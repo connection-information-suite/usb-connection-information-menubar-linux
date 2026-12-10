@@ -1,0 +1,99 @@
+name: Build
+
+# Every push and pull request: lint, test, and build .deb packages for amd64
+# and arm64 (downloadable from the run's Artifacts).
+# Pushing a version tag (v2.0.0) also publishes a GitHub release with them.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Build dependencies for the settings window (GTK4 + libadwaita).
+  GTK_DEPS: pkg-config libgtk-4-dev libadwaita-1-dev
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y $GTK_DEPS
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      # The build without the settings window must keep working too.
+      - run: cargo test --locked --no-default-features
+
+  deb:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    # Built on Ubuntu 24.04 so the package installs on 24.04 and newer
+    # (and Debian 13): it depends on the oldest libraries it was built with.
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y $GTK_DEPS debhelper dpkg-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build package
+        # -d: Rust comes from rustup here, not the cargo/rustc packages
+        # listed in Build-Depends. Tests already ran in the test job.
+        run: DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -us -uc -d
+      - name: Check the package
+        run: |
+          deb=$(ls ../usb-connection-information_*_${{ matrix.arch }}.deb)
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb"
+          mkdir -p dist && cp "$deb" dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ matrix.arch }}
+          path: dist/*.deb
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: deb
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          cargo=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          deb=$(dpkg-parsechangelog -S Version | cut -d- -f1)
+          echo "tag $tag, Cargo.toml $cargo, debian/changelog $deb"
+          if [ "$tag" != "$cargo" ] || [ "$tag" != "$deb" ]; then
+            echo "::error::Tag v$tag doesn't match Cargo.toml ($cargo) and debian/changelog ($deb)"
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deb-*
+          merge-multiple: true
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.deb
+          generate_release_notes: true

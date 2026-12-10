@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Symbolic (monochrome) USB mark for the top bar. Filled shapes only, so
+       the desktop can recolour it to match the panel. -->
+  <g fill="#2e3436">
+    <path d="M8 0.25 10.75 3.75H5.25Z"/>
+    <rect x="7.25" y="3" width="1.5" height="9"/>
+    <circle cx="8" cy="13" r="2.25"/>
+    <circle cx="3.5" cy="4.25" r="1.5"/>
+    <path d="M8.75 10.1 4.25 7.6V5.5H2.75V8.4L7.25 10.9Z"/>
+    <rect x="11" y="1.5" width="3" height="3"/>
+    <path d="M7.25 8.6 11.75 6.1V4H13.25V6.9L8.75 9.4Z"/>
+  </g>
+</svg>

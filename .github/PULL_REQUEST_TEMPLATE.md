@@ -14,7 +14,7 @@ Please delete options that are not relevant.
 ## How Has This Been Tested?
 Please describe the tests that you ran to verify your changes. Provide instructions so we can reproduce. Please also list any relevant details for your test configuration.
 
-- [ ] Tested on Ubuntu 22.04
+- [ ] Tested on Ubuntu 24.04 or newer
 - [ ] Tested on Arch Linux
 - [ ] Tested on Fedora
 - [ ] Tested with different USB devices

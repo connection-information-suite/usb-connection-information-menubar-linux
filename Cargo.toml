@@ -1,0 +1,40 @@
+[package]
+name = "usb-connection-information"
+version = "2.0.0"
+edition = "2021"
+description = "System tray app showing real-time information about connected USB devices"
+authors = ["Daniel Gauthier"]
+license = "MIT"
+
+[[bin]]
+name = "usb-connection-information"
+path = "src/main.rs"
+
+[dependencies]
+# StatusNotifierItem tray over D-Bus, in pure Rust: the tray itself needs no
+# GTK or AppIndicator library.
+ksni = "0.3"
+tokio = { version = "1", features = ["rt", "time", "sync"] }
+
+# The settings window (GTK4 + libadwaita, GNOME's own widgets). Only the 1.4
+# API is used, so it builds against older distros' libadwaita too.
+adw = { package = "libadwaita", version = "0.9", features = ["v1_4"], optional = true }
+
+# Settings persistence (JSON in $XDG_CONFIG_HOME).
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[features]
+default = ["window"]
+# Without it (`--no-default-features`) the app builds with no system
+# libraries at all; "Settings…" then explains where the settings file is.
+window = ["dep:adw"]
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+codegen-units = 1
