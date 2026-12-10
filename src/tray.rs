@@ -123,7 +123,7 @@ impl UsbTray {
             submenu.push(self.copy_item("Copy All Details", all));
         }
         if submenu.is_empty() {
-            return disabled(&title);
+            return readable(&title);
         }
         SubMenu {
             label: escape(&title),
@@ -133,10 +133,11 @@ impl UsbTray {
         .into()
     }
 
-    /// A row that copies `text` when clicked, or an inert row if copying is off.
+    /// A row that copies `text` when clicked, or does nothing if copying is
+    /// off. Either way it stays enabled, so it isn't greyed out.
     fn copy_item(&self, label: &str, text: String) -> MenuItem<Self> {
         if !self.settings.copy_on_click {
-            return disabled(label);
+            return readable(label);
         }
         StandardItem {
             label: escape(label),
@@ -166,6 +167,17 @@ fn escape(label: &str) -> String {
     label.replace('_', "__")
 }
 
+/// A row that does nothing when clicked. It's left enabled, because menus
+/// grey out disabled rows and device details should be easy to read.
+fn readable(label: &str) -> MenuItem<UsbTray> {
+    StandardItem {
+        label: escape(label),
+        ..Default::default()
+    }
+    .into()
+}
+
+/// A greyed-out status row, such as "No USB devices connected".
 fn disabled(label: &str) -> MenuItem<UsbTray> {
     StandardItem {
         label: escape(label),
@@ -339,6 +351,28 @@ mod tests {
             ]
         );
         assert_eq!(t.tool_tip().description, "1 USB device");
+    }
+
+    #[test]
+    fn details_are_never_greyed_out() {
+        let mut t = tray(vec![stick()]);
+        t.settings.show_fastest_port = true;
+        for copy_on_click in [true, false] {
+            t.settings.copy_on_click = copy_on_click;
+            let menu = t.menu();
+            let MenuItem::Standard(fastest) = &menu[0] else {
+                panic!("fastest port row")
+            };
+            assert!(fastest.enabled, "copy_on_click = {copy_on_click}");
+            let MenuItem::SubMenu(sub) = &menu[2] else {
+                panic!("device entry is a submenu")
+            };
+            for item in &sub.submenu {
+                if let MenuItem::Standard(row) = item {
+                    assert!(row.enabled, "{} greyed out", row.label);
+                }
+            }
+        }
     }
 
     #[test]
